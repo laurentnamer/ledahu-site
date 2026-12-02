@@ -84,6 +84,7 @@ def ligne(s):
         'aCompleter': (not vac) and not (mail or tel),
         'composition': '' if vac else composition(s),
         'demandes': (s.get('demandes') or '').strip(),
+        'linge': None if vac else not s.get('sansLinge'),
     }
 
 

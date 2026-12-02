@@ -52,6 +52,7 @@ h1{font-family:var(--f-display);font-weight:400;font-size:clamp(2rem,6vw,3rem);l
 .missing{font-size:.85rem;color:var(--warn);background:var(--warn-soft);border-radius:3px;padding:4px 8px;justify-self:start}
 .req{display:grid;gap:2px;border-left:3px solid var(--larch);background:var(--larch-soft);border-radius:0 3px 3px 0;padding:6px 10px;font-size:.9rem;max-width:62ch}
 .req b{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--larch)}
+.linge{display:inline-block;justify-self:start;font-size:.84rem;font-weight:600;color:var(--pine);background:var(--pine-soft);border-radius:999px;padding:2px 10px}.linge.non{color:var(--warn);background:var(--warn-soft)}
 .xl{font:inherit;font-size:.86rem;font-weight:600;border:1px solid var(--pine);background:var(--pine);color:var(--bg);border-radius:999px;padding:7px 14px;cursor:pointer}
 .xl:disabled{opacity:.5;cursor:default}
 .xl:focus-visible{outline:2px solid var(--larch);outline-offset:2px}
@@ -110,6 +111,7 @@ function render(){
         <div class="top"><span class="name">${esc(s.nom)}</span><span class="chip ${s.logement}">${LG[s.logement]||''}</span>${s.statut==='option'?'<span class="chip option">Option</span>':''}${s.statut==='proprio'?'<span class="chip proprio">Propriétaires</span>':''}</div>
         ${s.statut==='proprio'?'':`<div class="meta">${s.personnes?`<span>${s.personnes} personnes${s.composition?' ('+esc(s.composition)+')':''}</span>`:s.composition?`<span>${esc(s.composition)}</span>`:'<span>Nombre de personnes à confirmer</span>'}${s.source?`<span>Réservé via ${esc(s.source)}</span>`:''}</div>`}
         ${(s.email||s.tel)?`<div class="contacts">${s.tel?ct('le téléphone',s.tel):''}${s.email?ct("l’e-mail",s.email):''}</div>`:''}
+        ${s.linge===true?'<div class="linge">Draps et linge à fournir, lits faits à l’arrivée</div>':s.linge===false?'<div class="linge non">Pas de draps ni de linge (géré directement avec vous)</div>':''}
         ${s.demandes?`<div class="req"><b>Demande particulière</b><span>${esc(s.demandes)}</span></div>`:''}
         ${s.aCompleter?'<span class="missing">Coordonnées pas encore transmises par le propriétaire</span>':''}
       </div>
@@ -129,7 +131,8 @@ async function exporter(){const b=document.getElementById('xlBtn'),m=document.ge
       nom:s.statut==='proprio'?'Famille Namer':s.nom,
       personnes:s.statut==='proprio'?'':(s.composition||(s.personnes?s.personnes+' personnes':'')),
       tel:s.tel,email:s.email,
-      commentaire:[s.statut==='option'?'Option, pas encore confirmée':'',s.demandes||''].filter(Boolean).join(' — ')}));
+      commentaire:[s.statut==='option'?'Option, pas encore confirmée':'',s.demandes||''].filter(Boolean).join(' — '),
+      linge:s.linge===true?'À fournir, lits faits':s.linge===false?'Non (géré directement)':''}));
     const blob=await excelOccupants(rows);
     const dl=await claude.use('downloads');if(!dl){m.textContent='Le téléchargement n’est pas disponible dans cette vue.';return;}
     await dl.save({filename:'Liste_occupants_La_Tania_'+P.majLe+'.xlsx',data:blob});m.textContent='Tableau téléchargé.';}

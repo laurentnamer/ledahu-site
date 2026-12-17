@@ -1,6 +1,6 @@
-verifie_le=2026-12-16T15:37:11Z
+verifie_le=2026-12-17T11:14:19Z
 etat=OK
 http=200
-duree_s=1.015304
+duree_s=1.215608
 titre=Jeedom
 erreur=
